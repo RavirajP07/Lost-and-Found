@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
+const mongoose = require('mongoose');
 const client = require('prom-client');
 
 const authRoutes = require('./routes/authRoutes');
@@ -44,7 +45,13 @@ app.get('/metrics', async (req, res) => {
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'UP', timestamp: new Date() });
+  const dbStates = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
+  const dbStatus = dbStates[mongoose.connection.readyState] || 'unknown';
+  res.status(200).json({
+    status: 'UP',
+    db: dbStatus,
+    timestamp: new Date()
+  });
 });
 
 // Middlewares
